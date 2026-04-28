@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DOCX Generator</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      width: 600px;
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #38bdf8;
+    }
+
+    textarea {
+      width: 100%;
+      height: 250px;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: #0b1220;
+      color: #e2e8f0;
+      font-size: 14px;
+      resize: none;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      background: #38bdf8;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #0f172a;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    .status {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>ASJ - DOCX Generator </h2>
+
+  <textarea id="jsonInput" placeholder='Paste your JSON here'></textarea>
+
+  <button onclick="generate()">Generate DOCX</button>
+
+  <div class="status" id="status"></div>
+    <h6>dev-YOG3N</h6>
+
+</div>
+
+<script>
+  async function generate() {
+    const status = document.getElementById("status");
+
+    try {
+      status.innerText = "Generating document...";
+
+      const jsonText = document.getElementById("jsonInput").value;
+      const data = JSON.parse(jsonText);
+
+      const res = await fetch("https://letter-generator-f3h4.onrender.com/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) {
+        throw new Error("Server returned " + res.status);
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ASJ-${data.doc_number || "file"}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      status.innerText = "Download ready ✅";
+
+    } catch (err) {
+      console.error(err);
+      status.innerText = "Error: " + err.message;
+    }
+  }
+</script>
+
+</body>
+</html>
