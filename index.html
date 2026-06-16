@@ -77,14 +77,18 @@
   <textarea id="jsonInput" placeholder='Paste your JSON here'></textarea>
 
   <button onclick="generate()">Generate DOCX</button>
-<button class="btn-reset" onclick="resetForm()">Reset</button>
   <div class="status" id="status"></div>
+ <button class="btn-reset" onclick="resetForm()">Reset</button>
+
     <h6>dev-YOG3N</h6>
 
 </div>
 
 <script>
- 
+ function resetForm() {
+    document.getElementById("jsonInput").value = "";
+    document.getElementById("status").innerText = "";
+  }
   
   async function generate() {
     const status = document.getElementById("status");
