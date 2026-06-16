@@ -1,132 +1,187 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>DOCX Generator</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOCX Generator</title>
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
+  <style>
+    /* Universal fix for padding layout leaks */
+    * {
+      box-sizing: border-box;
+    }
 
-    .container {
-      width: 600px;
-      background: #1e293b;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
 
-    h2 {
-      text-align: center;
-      margin-bottom: 20px;
-      color: #38bdf8;
-    }
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      margin: 20px;
+    }
 
-    textarea {
-      width: 100%;
-      height: 250px;
-      padding: 12px;
-      border-radius: 8px;
-      border: none;
-      outline: none;
-      background: #0b1220;
-      color: #e2e8f0;
-      font-size: 14px;
-      resize: none;
-    }
+    h2 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: #38bdf8;
+    }
 
-    button {
-      width: 100%;
-      margin-top: 15px;
-      padding: 12px;
-      background: #38bdf8;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      color: #0f172a;
-      transition: 0.2s;
-    }
+    textarea {
+      width: 100%;
+      height: 250px;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: #0b1220;
+      color: #e2e8f0;
+      font-size: 14px;
+      resize: none;
+    }
 
-    button:hover {
-      background: #0ea5e9;
-    }
+    /* Button Group Layout Wrapper */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
 
-    .status {
-      margin-top: 10px;
-      text-align: center;
-      font-size: 14px;
-      color: #94a3b8;
-    }
-  </style>
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-generate {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-generate:hover {
+      background: #0ea5e9;
+    }
+
+    /* Styled the missing reset button CSS class */
+    .btn-reset {
+      background: #475569;
+      color: #e2e8f0;
+    }
+
+    .btn-reset:hover {
+      background: #64748b;
+    }
+
+    .status {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      color: #94a3b8;
+      min-height: 20px; /* Prevents layout shifting when text appears */
+    }
+
+    h6 {
+      text-align: center;
+      margin: 20px 0 0 0;
+      color: #64748b;
+      font-weight: normal;
+      letter-spacing: 1px;
+    }
+  </style>
 </head>
-
 <body>
 
 <div class="container">
-  <h2>ASJ - DOCX Generator </h2>
+  <h2>ASJ - DOCX Generator</h2>
 
-  <textarea id="jsonInput" placeholder='Paste your JSON here'></textarea>
+  <textarea id="jsonInput" placeholder='Paste your JSON here e.g.,&#10;{&#10;  "doc_number": "123",&#10;  "title": "Hello World"&#10;}'></textarea>
 
-  <button onclick="generate()">Generate DOCX</button>
-  <div class="status" id="status"></div>
- <button class="btn-reset" onclick="resetForm()">Reset</button>
+  <div class="button-group">
+    <button class="btn-generate" onclick="generate()">Generate DOCX</button>
+    <button class="btn-reset" onclick="resetForm()">Reset</button>
+  </div>
 
-    <h6>dev-YOG3N</h6>
+  <div class="status" id="status"></div>
 
+  <h6>dev-YOG3N</h6>
 </div>
 
 <script>
- function resetForm() {
+  function resetForm() {
     document.getElementById("jsonInput").value = "";
+    document.getElementById("status").innerText = "";
   }
   
-  async function generate() {
-    const status = document.getElementById("status");
+  async function generate() {
+    const status = document.getElementById("status");
+    const jsonInput = document.getElementById("jsonInput");
+    
+    // 1. Guard against empty inputs
+    if (!jsonInput.value.trim()) {
+      status.style.color = "#f87171";
+      status.innerText = "Error: Please paste your JSON text first.";
+      return;
+    }
 
-    try {
-      status.innerText = "Generating document...";
+    try {
+      status.style.color = "#94a3b8"; 
+      status.innerText = "Generating document...";
 
-      const jsonText = document.getElementById("jsonInput").value;
-      const data = JSON.parse(jsonText);
+      // 2. Safely parse JSON
+      const jsonText = jsonInput.value;
+      const data = JSON.parse(jsonText);
 
-      const res = await fetch("https://letter-generator-f3h4.onrender.com/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-      });
+      const res = await fetch("https://letter-generator-f3h4.onrender.com/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
 
-      if (!res.ok) {
-        throw new Error("Server returned " + res.status);
-      }
+      if (!res.ok) {
+        throw new Error("Server returned " + res.status);
+      }
 
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
 
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `ASJ-${data.doc_number || "file"}.docx`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ASJ-${data.doc_number || "file"}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      
+      // Clean up the URL memory space
+      window.URL.revokeObjectURL(url);
 
-      status.innerText = "Download ready ✅";
+      status.style.color = "#4ade80"; // Turn text green on success
+      status.innerText = "Download ready ✅";
 
-    } catch (err) {
-      console.error(err);
-      status.innerText = "Error: " + err.message;
-    }
-  }
+    } catch (err) {
+      console.error(err);
+      status.style.color = "#f87171"; // Turn text red on error
+      status.innerText = "Error: " + err.message;
+    }
+  }
 </script>
 </body>
 </html>
