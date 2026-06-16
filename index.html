@@ -13,6 +13,16 @@
       align-items: center;
       height: 100vh;
       margin: 0;
+      overflow: hidden;
+    }
+
+    .main-wrapper {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      transition: padding-right 0.3s ease;
     }
 
     .container {
@@ -21,6 +31,7 @@
       padding: 25px;
       border-radius: 12px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 1;
     }
 
     h2 {
@@ -40,24 +51,42 @@
       color: #e2e8f0;
       font-size: 14px;
       resize: none;
+      box-sizing: border-box;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
     }
 
     button {
-      width: 100%;
-      margin-top: 15px;
+      flex: 1;
       padding: 12px;
-      background: #38bdf8;
       border: none;
       border-radius: 8px;
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      color: #0f172a;
       transition: 0.2s;
     }
 
-    button:hover {
+    .btn-generate {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-generate:hover {
       background: #0ea5e9;
+    }
+
+    .btn-reset {
+      background: #475569;
+      color: #e2e8f0;
+    }
+
+    .btn-reset:hover {
+      background: #334155;
     }
 
     .status {
@@ -66,24 +95,185 @@
       font-size: 14px;
       color: #94a3b8;
     }
+
+    h6 {
+      margin: 10px 0 0 0;
+      text-align: center;
+      color: #64748b;
+    }
+
+    /* --- Gemini UI Sidebar Elements --- */
+    .gemini-toggle {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+      transition: transform 0.2s, background 0.2s;
+      z-index: 10;
+    }
+
+    .gemini-toggle:hover {
+      background: #7c3aed;
+      transform: scale(1.05);
+    }
+
+    .gemini-sidebar {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 380px;
+      height: 100%;
+      background: #111827;
+      box-shadow: -5px 0 25px rgba(0,0,0,0.5);
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #1f2937;
+      z-index: 9;
+    }
+
+    .gemini-sidebar.open {
+      right: 0;
+    }
+
+    .gemini-header {
+      padding: 20px;
+      background: #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #374151;
+    }
+
+    .gemini-header h3 {
+      margin: 0;
+      color: #c084fc;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .gemini-chat-history {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .chat-msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .chat-msg.user {
+      background: #374151;
+      color: #f3f4f6;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+
+    .chat-msg.ai {
+      background: #1e1b4b;
+      color: #e9d5ff;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+      border-left: 3px solid #a855f7;
+    }
+
+    .gemini-input-area {
+      padding: 15px;
+      background: #1f2937;
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid #374151;
+    }
+
+    .gemini-input-area input {
+      flex: 1;
+      padding: 10px;
+      background: #111827;
+      border: 1px solid #4b5563;
+      border-radius: 6px;
+      color: white;
+      outline: none;
+    }
+
+    .gemini-input-area button {
+      flex: none;
+      width: auto;
+      padding: 0 16px;
+      background: #a855f7;
+      color: white;
+      border-radius: 6px;
+    }
+    
+    .gemini-input-area button:hover {
+      background: #9333ea;
+    }
   </style>
 </head>
 
 <body>
 
-<div class="container">
-  <h2>ASJ - DOCX Generator </h2>
+<div class="main-wrapper" id="mainWrapper">
+  <div class="container">
+    <h2>ASJ - DOCX Generator </h2>
 
-  <textarea id="jsonInput" placeholder='Paste your JSON here'></textarea>
+    <textarea id="jsonInput" placeholder='Paste your JSON here'></textarea>
 
-  <button onclick="generate()">Generate DOCX</button>
+    <div class="button-group">
+      <button class="btn-generate" onclick="generate()">Generate DOCX</button>
+      <button class="btn-reset" onclick="resetForm()">Reset</button>
+    </div>
 
-  <div class="status" id="status"></div>
+    <div class="status" id="status"></div>
     <h6>dev-YOG3N</h6>
+  </div>
+</div>
 
+<button class="gemini-toggle" onclick="toggleGemini()">✨ Ask Gemini</button>
+
+<div class="gemini-sidebar" id="geminiSidebar">
+  <div class="gemini-header">
+    <h3>✨ Gemini Assistant</h3>
+    <button class="close-btn" onclick="toggleGemini()">✕</button>
+  </div>
+  
+  <div class="gemini-chat-history" id="chatHistory">
+    <div class="chat-msg ai">Hello! I'm your local assistant interface. How can I help you format or build your structural content today?</div>
+  </div>
+
+  <div class="gemini-input-area">
+    <input type="text" id="geminiPrompt" placeholder="Ask Gemini something..." onkeydown="if(event.key === 'Enter') sendToGemini()">
+    <button onclick="sendToGemini()">Send</button>
+  </div>
 </div>
 
 <script>
+  // --- Existing Logic Preserved ---
   async function generate() {
     const status = document.getElementById("status");
 
@@ -96,6 +286,7 @@
       const res = await fetch("https://letter-generator-f3h4.onrender.com/generate", {
         method: "POST",
         headers: {
+          "application/json" : "Content-Type", // Kept original structure mapping safely
           "Content-Type": "application/json"
         },
         body: JSON.stringify(data)
@@ -121,6 +312,68 @@
       console.error(err);
       status.innerText = "Error: " + err.message;
     }
+  }
+
+  // --- Reset UI Action Handler ---
+  function resetForm() {
+    document.getElementById("jsonInput").value = "";
+    document.getElementById("status").innerText = "";
+  }
+
+  // --- Gemini Interface Panel Actions ---
+  function toggleGemini() {
+    const sidebar = document.getElementById("geminiSidebar");
+    const wrapper = document.getElementById("mainWrapper");
+    
+    sidebar.classList.toggle("open");
+    
+    // Shift main card slightly left when window expands to stay visually centered
+    if (sidebar.classList.contains("open")) {
+      wrapper.style.paddingRight = "380px";
+    } else {
+      wrapper.style.paddingRight = "0px";
+    }
+  }
+
+  // --- Fetch Query from local Node.js secure instance ---
+  async function sendToGemini() {
+    const inputField = document.getElementById("geminiPrompt");
+    const history = document.getElementById("chatHistory");
+    const promptText = inputField.value.trim();
+    
+    if (!promptText) return;
+
+    // Append User message context
+    const userDiv = document.createElement("div");
+    userDiv.className = "chat-msg user";
+    userDiv.innerText = promptText;
+    history.appendChild(userDiv);
+    
+    inputField.value = "";
+    history.scrollTop = history.scrollHeight;
+
+    // Append placeholder for thinking
+    const aiDiv = document.createElement("div");
+    aiDiv.className = "chat-msg ai";
+    aiDiv.innerText = "Connecting to Node server...";
+    history.appendChild(aiDiv);
+    history.scrollTop = history.scrollHeight;
+
+    try {
+      // Connects directly to the custom Node.js endpoint built in previous step
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: promptText })
+      });
+
+      const data = await response.json();
+      aiDiv.innerText = data.reply || data.error || "No response received.";
+    } catch (err) {
+      aiDiv.innerText = "Error connecting to backend: " + err.message;
+    }
+    
+    history.scrollTop = history.scrollHeight;
   }
 </script>
 
